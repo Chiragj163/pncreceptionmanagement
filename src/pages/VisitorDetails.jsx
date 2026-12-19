@@ -30,16 +30,18 @@ function VisitorDetails({ visitorId, onBack, autoPrint = false }) {
   useEffect(() => {
     loadVisitor();
   }, [visitorId]);
-  useEffect(() => {
-  if (visitor && autoPrint) {
-    const printTimer = setTimeout(() => {
-      window.print();
-    }, 500);
 
-    return () => clearTimeout(printTimer);
-  }
-}, [visitor, autoPrint]);
-const parseDetailsAndMembers = () => {
+  useEffect(() => {
+    if (visitor && autoPrint) {
+      const printTimer = setTimeout(() => {
+        window.print();
+      }, 500);
+
+      return () => clearTimeout(printTimer);
+    }
+  }, [visitor, autoPrint]);
+
+  const parseDetailsAndMembers = () => {
     if (!visitor) return { members: [], cleanNotes: "" };
 
     let members = [];
@@ -49,14 +51,12 @@ const parseDetailsAndMembers = () => {
         const match = cleanNotes.match(/__GROUP_DATA__(.*?)__END_GROUP__/s);
         if (match && match[1]) {
           members = JSON.parse(match[1]);
-          // Clean the notes so the internal tag isn't shown on screen or print
           cleanNotes = cleanNotes.replace(/__GROUP_DATA__(.*?)__END_GROUP__\n?/s, "").trim();
         }
       } catch (e) {
         console.error("Failed to parse group data:", e);
       }
-    }
-    else if (visitor.accompanying_visitors) {
+    } else if (visitor.accompanying_visitors) {
       const raw = visitor.accompanying_visitors;
       if (Array.isArray(raw)) {
         members = raw;
@@ -68,10 +68,10 @@ const parseDetailsAndMembers = () => {
     }
     return { members, cleanNotes };
   };
+
   const { members, cleanNotes } = parseDetailsAndMembers();
   const isGroup = members.length > 0;
   const totalGroupCount = isGroup ? members.length + 1 : 1;
-  
 
   const printVisitorPass = () => {
     window.print();
@@ -101,10 +101,10 @@ const parseDetailsAndMembers = () => {
 
   if (loading) {
     return (
-      <div className="p-4 bg-light min-vh-100 d-flex align-items-center justify-content-center">
+      <div className="p-4 bg-body-tertiary min-vh-100 d-flex align-items-center justify-content-center">
         <div className="text-center py-5">
           <div className="spinner-border text-primary" role="status" />
-          <p className="mt-3 text-muted" style={{ fontSize: "0.9rem" }}>Loading visitor details...</p>
+          <p className="mt-3 text-body-secondary" style={{ fontSize: "0.9rem" }}>Loading visitor details...</p>
         </div>
       </div>
     );
@@ -112,9 +112,9 @@ const parseDetailsAndMembers = () => {
 
   if (error) {
     return (
-      <div className="p-4 bg-light min-vh-100">
+      <div className="p-4 bg-body-tertiary min-vh-100">
         <button
-          className="btn btn-light text-secondary border shadow-sm d-flex align-items-center gap-2 rounded-3 mb-4"
+          className="btn bg-body text-body-secondary border shadow-sm d-flex align-items-center gap-2 rounded-3 mb-4"
           onClick={onBack}
           style={{ fontSize: "0.85rem" }}
         >
@@ -131,11 +131,11 @@ const parseDetailsAndMembers = () => {
   if (!visitor) return null;
 
   return (
-    <div className="p-4 bg-light min-vh-100">
+    <div className="p-4 bg-body-tertiary min-vh-100">
       {/* Top Navigation & Action Bar (Hidden when printing) */}
       <div className="d-flex justify-content-between align-items-center mb-4 d-print-none" style={{ maxWidth: "680px", margin: "0 auto" }}>
         <button
-          className="btn btn-light text-secondary border shadow-sm d-flex align-items-center gap-2 rounded-3 px-3 py-2 fw-medium"
+          className="btn bg-body text-body-secondary border shadow-sm d-flex align-items-center gap-2 rounded-3 px-3 py-2 fw-medium"
           onClick={onBack}
           style={{ fontSize: "0.85rem" }}
         >
@@ -155,7 +155,7 @@ const parseDetailsAndMembers = () => {
 
       {/* Visitor Pass Card */}
       <div
-        className="card border-0 shadow-sm rounded-4 overflow-hidden bg-white mx-auto print-card"
+        className="card border shadow-sm rounded-4 overflow-hidden bg-body mx-auto print-card"
         id="visitor-pass"
         style={{ maxWidth: "680px" }}
       >
@@ -175,8 +175,8 @@ const parseDetailsAndMembers = () => {
                 />
               </div>
               <div className="position-absolute top-50 start-50 translate-middle text-center" style={{ whiteSpace: "nowrap" }}>
-                <h5 className="fw-bold mb-0 text-dark" style={{ letterSpacing: "0.5px" }}>VISITOR PASS</h5>
-                <span className={`badge mt-1 ${isGroup ? "bg-primary text-white" : "bg-light text-dark border"}`} style={{ fontSize: "0.75rem" }}>
+                <h5 className="fw-bold mb-0 text-body" style={{ letterSpacing: "0.5px" }}>VISITOR PASS</h5>
+                <span className={`badge mt-1 ${isGroup ? "bg-primary text-white" : "bg-body-tertiary text-body border"}`} style={{ fontSize: "0.75rem" }}>
                   {isGroup ? `Group Pass (${totalGroupCount} Persons)` : "Single Visitor Pass"}
                 </span>
               </div>
@@ -248,14 +248,15 @@ const parseDetailsAndMembers = () => {
                 )
               }
             />
+
             {isGroup && (
               <div className="col-12">
-                <div className="p-3 bg-light rounded-3 border">
-                  <div className="fw-bold text-uppercase text-muted mb-2" style={{ fontSize: "0.75rem", letterSpacing: "0.5px" }}>
+                <div className="p-3 bg-body-tertiary rounded-3 border">
+                  <div className="fw-bold text-uppercase text-body-secondary mb-2" style={{ fontSize: "0.75rem", letterSpacing: "0.5px" }}>
                     Accompanying Group Members ({members.length})
                   </div>
-                  <table className="table table-sm table-bordered bg-white mb-0" style={{ fontSize: "0.85rem" }}>
-                    <thead className="table-light">
+                  <table className="table table-sm table-bordered bg-body mb-0" style={{ fontSize: "0.85rem" }}>
+                    <thead className="bg-body-tertiary">
                       <tr>
                         <th style={{ width: "40px" }} className="text-center">#</th>
                         <th>Member Name</th>
@@ -278,37 +279,23 @@ const parseDetailsAndMembers = () => {
 
             {/* Address */}
             <div className="col-12">
-              <div className="p-3 bg-light rounded-3 border-0">
-                <div className="fw-semibold text-muted mb-1" style={{ fontSize: "0.72rem", textTransform: "uppercase", letterSpacing: "0.5px" }}>
+              <div className="p-3 bg-body-tertiary rounded-3 border-0">
+                <div className="fw-semibold text-body-secondary mb-1" style={{ fontSize: "0.72rem", textTransform: "uppercase", letterSpacing: "0.5px" }}>
                   Address
                 </div>
-                <div className="fw-medium text-dark" style={{ fontSize: "0.9rem" }}>
+                <div className="fw-medium text-body" style={{ fontSize: "0.9rem" }}>
                   {visitor.address || "—"}
                 </div>
               </div>
             </div>
 
-            {/* Additional Details */}
-            {/* {visitor.other_details && (
+            {cleanNotes && (
               <div className="col-12">
-                <div className="p-3 bg-light rounded-3 border-0">
-                  <div className="fw-semibold text-muted mb-1" style={{ fontSize: "0.72rem", textTransform: "uppercase", letterSpacing: "0.5px" }}>
+                <div className="p-3 bg-body-tertiary rounded-3 border-0">
+                  <div className="fw-semibold text-body-secondary mb-1" style={{ fontSize: "0.72rem", textTransform: "uppercase", letterSpacing: "0.5px" }}>
                     Additional Information
                   </div>
-                  <div className="text-secondary" style={{ fontSize: "0.9rem" }}>
-                    {visitor.other_details}
-                  </div>
-                </div>
-              </div>
-            )}
-          </div> */}
-          {cleanNotes && (
-              <div className="col-12">
-                <div className="p-3 bg-light rounded-3 border-0">
-                  <div className="fw-semibold text-muted mb-1" style={{ fontSize: "0.72rem", textTransform: "uppercase", letterSpacing: "0.5px" }}>
-                    Additional Information
-                  </div>
-                  <div className="text-secondary" style={{ fontSize: "0.9rem", whiteSpace: "pre-line" }}>
+                  <div className="text-body-secondary" style={{ fontSize: "0.9rem", whiteSpace: "pre-line" }}>
                     {cleanNotes}
                   </div>
                 </div>
@@ -318,14 +305,14 @@ const parseDetailsAndMembers = () => {
 
           {/* Status Badge Footer */}
           <div className="pt-3 border-top d-flex align-items-center justify-content-between">
-            <div className="text-muted" style={{ fontSize: "0.75rem" }}>
+            <div className="text-body-secondary" style={{ fontSize: "0.75rem" }}>
               Authorized Visitor Pass
             </div>
             <div className="mt-1" style={{ fontSize: "0.8rem" }}>
-                Created by{" "}
-                <span className="fw-semibold text-dark">
-                    {visitor.created_by_name || "Receptionist"}
-                </span>
+              Created by{" "}
+              <span className="fw-semibold text-body">
+                {visitor.created_by_name || "Receptionist"}
+              </span>
             </div>
             <div>
               {visitor.status === "Inside" ? (
@@ -333,46 +320,59 @@ const parseDetailsAndMembers = () => {
                   ● Currently Inside
                 </span>
               ) : (
-                <span className="badge bg-secondary bg-opacity-10 text-secondary border border-secondary border-opacity-25 rounded-pill px-3 py-2 fw-medium" style={{ fontSize: "0.8rem" }}>
+                <span className="badge bg-secondary bg-opacity-10 text-body-secondary border border-secondary border-opacity-25 rounded-pill px-3 py-2 fw-medium" style={{ fontSize: "0.8rem" }}>
                   Checked Out
                 </span>
               )}
             </div>
           </div>
+
           {visitor.accompanying_visitors && visitor.accompanying_visitors.length > 0 && (
-          <div className="col-12">
-            <div className="p-3 bg-light rounded-3 border-0">
-              <div className="fw-semibold text-muted mb-2" style={{ fontSize: "0.72rem", textTransform: "uppercase", letterSpacing: "0.5px" }}>
-                Accompanying Members ({visitor.accompanying_visitors.length})
-              </div>
-              <div className="d-flex flex-wrap gap-2">
-                {visitor.accompanying_visitors.map((member, i) => (
-                  <span key={i} className="badge bg-white text-dark border px-3 py-2 rounded-2 fw-normal" style={{ fontSize: "0.85rem" }}>
-                    <strong>#{i + 2}:</strong> {member.name} {member.mobile ? `(${member.mobile})` : ""}
-                  </span>
-                ))}
+            <div className="col-12 mt-3">
+              <div className="p-3 bg-body-tertiary rounded-3 border-0">
+                <div className="fw-semibold text-body-secondary mb-2" style={{ fontSize: "0.72rem", textTransform: "uppercase", letterSpacing: "0.5px" }}>
+                  Accompanying Members ({visitor.accompanying_visitors.length})
+                </div>
+                <div className="d-flex flex-wrap gap-2">
+                  {visitor.accompanying_visitors.map((member, i) => (
+                    <span key={i} className="badge bg-body text-body border px-3 py-2 rounded-2 fw-normal" style={{ fontSize: "0.85rem" }}>
+                      <strong>#{i + 2}:</strong> {member.name} {member.mobile ? `(${member.mobile})` : ""}
+                    </span>
+                  ))}
+                </div>
               </div>
             </div>
-          </div>
-        )}
+          )}
         </div>
       </div>
 
-      {/* Media Print Styling */}
-     <style>{`
+      {/* Media Print Styling (Forces clean white paper when printing in Dark Mode) */}
+      <style>{`
         @media print {
-          body {
+          html, body {
             background-color: #fff !important;
+            color: #212529 !important;
             padding: 0 !important;
           }
           .d-print-none {
             display: none !important;
           }
           .print-card {
+            background-color: #fff !important;
+            color: #212529 !important;
             box-shadow: none !important;
             border: 1px solid #dee2e6 !important;
             max-width: 100% !important;
             margin: 0 !important;
+          }
+          .print-card .bg-body,
+          .print-card .bg-body-tertiary {
+            background-color: #f8f9fa !important;
+            color: #212529 !important;
+          }
+          .print-card .text-body,
+          .print-card .text-body-secondary {
+            color: #212529 !important;
           }
           table {
             border-collapse: collapse !important;
@@ -380,6 +380,7 @@ const parseDetailsAndMembers = () => {
           }
           table td, table th {
             background-color: #fff !important;
+            color: #212529 !important;
             border: 1px solid #dee2e6 !important;
             padding: 6px 8px !important;
           }
@@ -392,11 +393,11 @@ const parseDetailsAndMembers = () => {
 function DetailItem({ label, value, isHighlight }) {
   return (
     <div className="col-md-6">
-      <div className="p-3 bg-light rounded-3 border-0 h-100">
-        <div className="fw-semibold text-muted mb-1" style={{ fontSize: "0.72rem", textTransform: "uppercase", letterSpacing: "0.5px" }}>
+      <div className="p-3 bg-body-tertiary rounded-3 border-0 h-100">
+        <div className="fw-semibold text-body-secondary mb-1" style={{ fontSize: "0.72rem", textTransform: "uppercase", letterSpacing: "0.5px" }}>
           {label}
         </div>
-        <div className={`text-dark ${isHighlight ? "fw-bold fs-6 text-primary" : "fw-medium"}`} style={{ fontSize: "0.9rem" }}>
+        <div className={`${isHighlight ? "fw-bold fs-6 text-primary" : "fw-medium text-body"}`} style={{ fontSize: "0.9rem" }}>
           {value}
         </div>
       </div>
@@ -423,7 +424,6 @@ function formatDateTime(dateString) {
   try {
     const date = new Date(dateString);
     return date.toLocaleString("en-IN", {
-      // dateStyle: "medium",
       timeStyle: "short"
     });
   } catch {
