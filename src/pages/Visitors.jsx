@@ -127,7 +127,8 @@ function Visitors({ onViewVisitor, onNewVisitor }) {
       visitor.visitor_name?.toLowerCase().includes(searchText) ||
       visitor.mobile?.toLowerCase().includes(searchText) ||
       visitor.company_name?.toLowerCase().includes(searchText) ||
-      visitor.person_to_meet?.toLowerCase().includes(searchText)
+      visitor.person_to_meet?.toLowerCase().includes(searchText) ||
+      visitor.purpose?.toLowerCase().includes(searchText)
     );
   });
 
@@ -194,12 +195,12 @@ function Visitors({ onViewVisitor, onNewVisitor }) {
         </div>
       )}
 
-      {/* Main Table Card */}
-      <div className="card bg-body border shadow-sm rounded-4 overflow-hidden">
-        <div className="card-header bg-body border-bottom-0 pt-4 pb-2 px-4">
-          <div className="row g-3 align-items-center justify-content-between">
+      {/* Full-Width Responsive Table Card */}
+      <div className="card bg-body border shadow-sm rounded-4 overflow-hidden w-100">
+        <div className="card-header bg-body border-bottom-0 pt-3 pb-2 px-3 px-md-4">
+          <div className="row g-2 align-items-center justify-content-between">
             {/* Search Input + Status Filter */}
-            <div className="col-12 col-lg-7 d-flex flex-column flex-sm-row gap-2">
+            <div className="col-12 col-xl-8 d-flex flex-column flex-sm-row gap-2">
               <div className="input-group flex-grow-1">
                 <span className="input-group-text bg-body-tertiary text-body-secondary border-0 ps-3">
                   {searchIcon}
@@ -207,7 +208,7 @@ function Visitors({ onViewVisitor, onNewVisitor }) {
                 <input
                   type="text"
                   className="form-control bg-body-tertiary text-body border-0 py-2 pe-3 shadow-none"
-                  placeholder="Search by name, mobile, company, or host..."
+                  placeholder="Search by name, mobile, company, host, or purpose..."
                   value={search}
                   onChange={(e) => setSearch(e.target.value)}
                   style={{ fontSize: "0.88rem" }}
@@ -234,7 +235,7 @@ function Visitors({ onViewVisitor, onNewVisitor }) {
             </div>
 
             {/* Action Controls: Refresh + New Visitor */}
-            <div className="col-12 col-lg-auto d-flex justify-content-end gap-2">
+            <div className="col-12 col-xl-auto d-flex justify-content-end gap-2">
               <button
                 type="button"
                 className="btn bg-body-tertiary text-body d-flex align-items-center gap-2 border rounded-3 px-3 py-2 fw-medium"
@@ -261,7 +262,7 @@ function Visitors({ onViewVisitor, onNewVisitor }) {
           </div>
         </div>
 
-        <div className="card-body p-0 mt-3">
+        <div className="card-body p-0 mt-2">
           {loading ? (
             <div className="text-center py-5">
               <div className="spinner-border text-primary" role="status" />
@@ -281,40 +282,51 @@ function Visitors({ onViewVisitor, onNewVisitor }) {
             </div>
           ) : (
             <div className="table-responsive">
-              <table className="table table-hover align-middle mb-0 text-nowrap">
-                <thead className="bg-body-tertiary text-body-secondary" style={{ fontSize: "0.74rem", textTransform: "uppercase", letterSpacing: "0.5px" }}>
+              <table className="table table-hover align-middle mb-0 w-100 visitors-fluid-table">
+                <thead
+                  className="bg-body-tertiary text-body-secondary"
+                  style={{ fontSize: "0.74rem", textTransform: "uppercase", letterSpacing: "0.5px" }}
+                >
                   <tr>
-                    <th className="fw-semibold ps-4 py-3 border-bottom">ID</th>
-                    <th className="fw-semibold py-3 border-bottom">Visitor</th>
-                    <th className="fw-semibold py-3 border-bottom">Company</th>
-                    <th className="fw-semibold py-3 border-bottom">Host</th>
-                    <th className="fw-semibold py-3 border-bottom">In Time</th>
-                    <th className="fw-semibold py-3 border-bottom">Out Time</th>
-                    <th className="fw-semibold py-3 border-bottom">Status</th>
-                    <th className="fw-semibold pe-4 py-3 border-bottom text-end">Action</th>
+                    <th className="fw-semibold ps-4 py-3 border-bottom text-nowrap" style={{ width: "6%" }}>ID</th>
+                    <th className="fw-semibold py-3 border-bottom" style={{ width: "18%" }}>Visitor</th>
+                    <th className="fw-semibold py-3 border-bottom" style={{ width: "14%" }}>Company</th>
+                    <th className="fw-semibold py-3 border-bottom" style={{ width: "14%" }}>Host</th>
+                    <th className="fw-semibold py-3 border-bottom d-none d-xl-table-cell" style={{ width: "14%" }}>Purpose</th>
+                    <th className="fw-semibold py-3 border-bottom text-nowrap" style={{ width: "11%" }}>In Time</th>
+                    <th className="fw-semibold py-3 border-bottom text-nowrap" style={{ width: "11%" }}>Out Time</th>
+                    <th className="fw-semibold py-3 border-bottom text-nowrap" style={{ width: "10%" }}>Status</th>
+                    <th className="fw-semibold pe-4 py-3 border-bottom text-end text-nowrap" style={{ width: "12%" }}>Action</th>
                   </tr>
                 </thead>
                 <tbody>
                   {filteredVisitors.map((visitor) => (
                     <tr key={visitor.id}>
-                      <td className="ps-4 py-3 text-body-secondary" style={{ fontSize: "0.85rem" }}>
+                      <td className="ps-4 py-3 text-body-secondary text-nowrap" style={{ fontSize: "0.85rem" }}>
                         #{visitor.id}
                       </td>
                       <td className="py-3">
-                        <div className="fw-semibold text-body">{visitor.visitor_name}</div>
+                        <div className="fw-semibold text-body text-break">{visitor.visitor_name}</div>
                         <div className="text-body-secondary" style={{ fontSize: "0.78rem" }}>
                           {visitor.mobile || "—"}
                         </div>
                       </td>
-                      <td className="text-body-secondary">{visitor.company_name || "—"}</td>
-                      <td className="text-body fw-medium">{visitor.person_to_meet}</td>
-                      <td className="text-body-secondary" style={{ fontSize: "0.85rem" }}>
+                      <td className="py-3 text-body-secondary text-break">
+                        {visitor.company_name || "—"}
+                      </td>
+                      <td className="py-3 text-body fw-medium text-break">
+                        {visitor.person_to_meet}
+                      </td>
+                      <td className="py-3 text-body-secondary d-none d-xl-table-cell text-break">
+                        {visitor.purpose || "—"}
+                      </td>
+                      <td className="py-3 text-body-secondary text-nowrap" style={{ fontSize: "0.84rem" }}>
                         {formatDateTime(visitor.in_time)}
                       </td>
-                      <td className="text-body-secondary" style={{ fontSize: "0.85rem" }}>
+                      <td className="py-3 text-body-secondary text-nowrap" style={{ fontSize: "0.84rem" }}>
                         {visitor.out_time ? formatDateTime(visitor.out_time) : "—"}
                       </td>
-                      <td>
+                      <td className="py-3 text-nowrap">
                         {visitor.status === "Inside" ? (
                           <span className="badge bg-success-subtle text-success border border-success-subtle rounded-pill px-3 py-1 fw-medium">
                             ● Inside
@@ -325,7 +337,7 @@ function Visitors({ onViewVisitor, onNewVisitor }) {
                           </span>
                         )}
                       </td>
-                      <td className="pe-4 text-end">
+                      <td className="pe-4 py-3 text-end text-nowrap">
                         <div className="d-inline-flex gap-2">
                           <button
                             type="button"
@@ -484,6 +496,17 @@ function Visitors({ onViewVisitor, onNewVisitor }) {
         }
         @keyframes spin {
           100% { transform: rotate(360deg); }
+        }
+        @media (min-width: 1200px) {
+          .visitors-fluid-table {
+            table-layout: auto;
+            width: 100%;
+          }
+          .visitors-fluid-table th,
+          .visitors-fluid-table td {
+            padding-left: 1.25rem;
+            padding-right: 1.25rem;
+          }
         }
       `}</style>
     </div>
