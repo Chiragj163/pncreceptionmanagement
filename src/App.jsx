@@ -1,7 +1,6 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
+import Layout from "./components/Layout";
 import Users from "./pages/Users";
-import Sidebar from "./components/Sidebar";
-import Header from "./components/Header";
 import VisitorDetails from "./pages/VisitorDetails";
 import Dashboard from "./pages/Dashboard";
 import NewVisitor from "./pages/NewVisitor";
@@ -14,17 +13,20 @@ import Settings from "./pages/Settings";
 function App() {
   const [activePage, setActivePage] = useState("Dashboard");
   const [selectedVisitorId, setSelectedVisitorId] = useState(null);
-  const [autoPrint, setAutoPrint] = useState(false);
-  const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(false);
 
   const [user, setUser] = useState(() => {
     const savedUser = localStorage.getItem("user");
     return savedUser ? JSON.parse(savedUser) : null;
   });
 
+  // Apply saved theme on startup
+  useEffect(() => {
+    const savedTheme = localStorage.getItem("theme") || "light";
+    document.documentElement.setAttribute("data-bs-theme", savedTheme);
+  }, []);
+
   const handlePageChange = (page) => {
-    setSelectedVisitorId(null); 
-    setAutoPrint(false);
+    setSelectedVisitorId(null);
     setActivePage(page);
   };
 
@@ -47,30 +49,30 @@ function App() {
       return (
         <VisitorDetails
           visitorId={selectedVisitorId}
-          autoPrint={autoPrint}
-          onBack={() => {setSelectedVisitorId(null); setAutoPrint(false);}}
+          onBack={() => setSelectedVisitorId(null)}
         />
       );
     }
 
     switch (activePage) {
       case "Dashboard":
-        return <Dashboard />;
+        return (
+          <Dashboard
+            onViewVisitor={(id) => setSelectedVisitorId(id)}
+          />
+        );
 
       case "New Visitor":
         return (
           <NewVisitor
-            onViewVisitor={(id) => {
-              setSelectedVisitorId(id);
-              setAutoPrint(true);
-            }}
+            onVisitorCreated={(id) => setSelectedVisitorId(id)}
           />
         );
 
       case "Visitors":
         return (
           <Visitors
-            onViewVisitor={(id) => {setSelectedVisitorId(id); setAutoPrint(false);}}
+            onViewVisitor={(id) => setSelectedVisitorId(id)}
             onNewVisitor={() => handlePageChange("New Visitor")}
           />
         );
@@ -100,34 +102,15 @@ function App() {
   }
 
   return (
-    <div className="d-flex min-vh-100 position-relative">
-      {/* Sidebar with controlled collapse & navigation state */}
-      <Sidebar
-        activePage={activePage}
-        setActivePage={handlePageChange}
-        onLogout={handleLogout}
-        user={user}
-        isCollapsed={isSidebarCollapsed}
-        setIsCollapsed={setIsSidebarCollapsed}
-      />
-
-      {/* Main Container dynamically shifts width based on sidebar state */}
-      <div
-        className="flex-grow-1 d-flex flex-column"
-        style={{
-          marginLeft: isSidebarCollapsed ? "72px" : "260px",
-          transition: "margin-left 0.25s ease-in-out",
-          minHeight: "100vh",
-          backgroundColor: "#f5f6f8",
-        }}
-      >
-        <Header activePage={selectedVisitorId ? "Visitor Details" : activePage} user={user} />
-
-        <main className="p-4 flex-grow-1">
-          {renderPage()}
-        </main>
-      </div>
-    </div>
+    <Layout
+      activePage={activePage}
+      headerTitle={selectedVisitorId ? "Visitor Details" : activePage}
+      onPageChange={handlePageChange}
+      onLogout={handleLogout}
+      user={user}
+    >
+      {renderPage()}
+    </Layout>
   );
 }
 
