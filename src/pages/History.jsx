@@ -1,7 +1,7 @@
 import React, { useState } from "react";
 import { apiFetch } from "../api";
 
-function History() {
+function History({ onViewVisitor }) {
   const [filters, setFilters] = useState({
     from: "",
     to: "",
@@ -70,23 +70,36 @@ function History() {
     setError("");
   };
 
-
+  // --- Inline SVGs ---
   const searchIcon = (
-    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
       <circle cx="11" cy="11" r="8" />
       <line x1="21" y1="21" x2="16.65" y2="16.65" />
     </svg>
   );
 
   const resetIcon = (
-    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
       <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
       <path d="M3 3v5h5" />
     </svg>
   );
 
+  const filterIcon = (
+    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+      <polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3" />
+    </svg>
+  );
+
+  const eyeIcon = (
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+      <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
+      <circle cx="12" cy="12" r="3" />
+    </svg>
+  );
+
   const emptySearchIcon = (
-    <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="#adb5bd" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
+    <svg width="42" height="42" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" strokeLinejoin="round" className="text-body-secondary opacity-50">
       <circle cx="11" cy="11" r="8" />
       <line x1="21" y1="21" x2="16.65" y2="16.65" />
       <line x1="8" y1="11" x2="14" y2="11" />
@@ -94,22 +107,26 @@ function History() {
   );
 
   return (
-    <div className="p-4 bg-light min-vh-100">
-      {/* Header */}
-      {/* <div className="mb-4">
-        <h4 className="fw-bold mb-1 text-dark">Visitor History</h4>
-        <p className="text-muted mb-0" style={{ fontSize: "0.85rem" }}>
-          Filter and query past visitor check-ins across custom parameters.
-        </p>
-      </div> */}
+    <div className="w-100">
+      {/* Compact Search & Filter Card */}
+      <form onSubmit={handleSearch} className="card bg-body border shadow-sm rounded-4 mb-4 w-100">
+        <div className="card-header bg-body border-bottom py-2.5 px-3 px-md-4 d-flex align-items-center justify-content-between">
+          <div className="d-flex align-items-center gap-2 text-body fw-semibold" style={{ fontSize: "0.88rem" }}>
+            <span className="text-primary d-flex">{filterIcon}</span>
+            <span>Search & Filter Parameters</span>
+          </div>
+          {searched && !loading && (
+            <span className="badge bg-primary-subtle text-primary border border-primary-subtle rounded-pill px-3 py-1 fw-medium" style={{ fontSize: "0.75rem" }}>
+              {visitors.length} result{visitors.length !== 1 ? "s" : ""}
+            </span>
+          )}
+        </div>
 
-      {/* Filter Card */}
-      <form onSubmit={handleSearch} className="card border-0 shadow-sm rounded-4 mb-4">
-        <div className="card-body p-4">
+        <div className="card-body p-3 p-md-4">
           <div className="row g-3">
             {/* From Date */}
-            <div className="col-md-4 col-lg-2">
-              <label className="form-label fw-semibold text-muted" style={{ fontSize: "0.75rem", textTransform: "uppercase", letterSpacing: "0.5px" }}>
+            <div className="col-12 col-sm-6 col-md-4 col-lg-2">
+              <label className="form-label fw-semibold text-body-secondary mb-1" style={{ fontSize: "0.72rem", textTransform: "uppercase", letterSpacing: "0.5px" }}>
                 From Date
               </label>
               <input
@@ -117,13 +134,14 @@ function History() {
                 name="from"
                 value={filters.from}
                 onChange={handleChange}
-                className="form-control form-control-sm bg-light border-0 py-2 px-3 rounded-3"
+                className="form-control form-control-sm bg-body-tertiary text-body border-0 py-2 px-3 rounded-3 shadow-none"
+                style={{ fontSize: "0.84rem" }}
               />
             </div>
 
             {/* To Date */}
-            <div className="col-md-4 col-lg-2">
-              <label className="form-label fw-semibold text-muted" style={{ fontSize: "0.75rem", textTransform: "uppercase", letterSpacing: "0.5px" }}>
+            <div className="col-12 col-sm-6 col-md-4 col-lg-2">
+              <label className="form-label fw-semibold text-body-secondary mb-1" style={{ fontSize: "0.72rem", textTransform: "uppercase", letterSpacing: "0.5px" }}>
                 To Date
               </label>
               <input
@@ -131,13 +149,14 @@ function History() {
                 name="to"
                 value={filters.to}
                 onChange={handleChange}
-                className="form-control form-control-sm bg-light border-0 py-2 px-3 rounded-3"
+                className="form-control form-control-sm bg-body-tertiary text-body border-0 py-2 px-3 rounded-3 shadow-none"
+                style={{ fontSize: "0.84rem" }}
               />
             </div>
 
             {/* Visitor Name */}
-            <div className="col-md-4 col-lg-2">
-              <label className="form-label fw-semibold text-muted" style={{ fontSize: "0.75rem", textTransform: "uppercase", letterSpacing: "0.5px" }}>
+            <div className="col-12 col-sm-6 col-md-4 col-lg-2">
+              <label className="form-label fw-semibold text-body-secondary mb-1" style={{ fontSize: "0.72rem", textTransform: "uppercase", letterSpacing: "0.5px" }}>
                 Visitor Name
               </label>
               <input
@@ -145,14 +164,15 @@ function History() {
                 name="name"
                 value={filters.name}
                 onChange={handleChange}
-                className="form-control form-control-sm bg-light border-0 py-2 px-3 rounded-3"
+                className="form-control form-control-sm bg-body-tertiary text-body border-0 py-2 px-3 rounded-3 shadow-none"
                 placeholder="Search name"
+                style={{ fontSize: "0.84rem" }}
               />
             </div>
 
             {/* Company */}
-            <div className="col-md-4 col-lg-2">
-              <label className="form-label fw-semibold text-muted" style={{ fontSize: "0.75rem", textTransform: "uppercase", letterSpacing: "0.5px" }}>
+            <div className="col-12 col-sm-6 col-md-4 col-lg-2">
+              <label className="form-label fw-semibold text-body-secondary mb-1" style={{ fontSize: "0.72rem", textTransform: "uppercase", letterSpacing: "0.5px" }}>
                 Company
               </label>
               <input
@@ -160,14 +180,15 @@ function History() {
                 name="company"
                 value={filters.company}
                 onChange={handleChange}
-                className="form-control form-control-sm bg-light border-0 py-2 px-3 rounded-3"
+                className="form-control form-control-sm bg-body-tertiary text-body border-0 py-2 px-3 rounded-3 shadow-none"
                 placeholder="Search company"
+                style={{ fontSize: "0.84rem" }}
               />
             </div>
 
             {/* Person to Meet */}
-            <div className="col-md-4 col-lg-2">
-              <label className="form-label fw-semibold text-muted" style={{ fontSize: "0.75rem", textTransform: "uppercase", letterSpacing: "0.5px" }}>
+            <div className="col-12 col-sm-6 col-md-4 col-lg-2">
+              <label className="form-label fw-semibold text-body-secondary mb-1" style={{ fontSize: "0.72rem", textTransform: "uppercase", letterSpacing: "0.5px" }}>
                 Host
               </label>
               <input
@@ -175,21 +196,23 @@ function History() {
                 name="person"
                 value={filters.person}
                 onChange={handleChange}
-                className="form-control form-control-sm bg-light border-0 py-2 px-3 rounded-3"
+                className="form-control form-control-sm bg-body-tertiary text-body border-0 py-2 px-3 rounded-3 shadow-none"
                 placeholder="Employee name"
+                style={{ fontSize: "0.84rem" }}
               />
             </div>
 
             {/* Status */}
-            <div className="col-md-4 col-lg-2">
-              <label className="form-label fw-semibold text-muted" style={{ fontSize: "0.75rem", textTransform: "uppercase", letterSpacing: "0.5px" }}>
+            <div className="col-12 col-sm-6 col-md-4 col-lg-2">
+              <label className="form-label fw-semibold text-body-secondary mb-1" style={{ fontSize: "0.72rem", textTransform: "uppercase", letterSpacing: "0.5px" }}>
                 Status
               </label>
               <select
                 name="status"
                 value={filters.status}
                 onChange={handleChange}
-                className="form-select form-select-sm bg-light border-0 py-2 px-3 rounded-3"
+                className="form-select form-select-sm bg-body-tertiary text-body border-0 py-2 px-3 rounded-3 shadow-none"
+                style={{ fontSize: "0.84rem" }}
               >
                 <option value="All">All Statuses</option>
                 <option value="Inside">Inside</option>
@@ -199,29 +222,29 @@ function History() {
           </div>
 
           {/* Action Buttons */}
-          <div className="d-flex align-items-center justify-content-end gap-2 mt-4 pt-2 border-top">
+          <div className="d-flex flex-wrap align-items-center justify-content-end gap-2 mt-3 pt-3 border-top">
             <button
               type="button"
-              className="btn btn-light text-secondary d-flex align-items-center gap-2 border px-3 py-2 rounded-3"
+              className="btn btn-sm bg-body-tertiary text-body d-flex align-items-center gap-2 border px-3 py-2 rounded-3 fw-medium"
               onClick={handleReset}
-              style={{ fontSize: "0.85rem" }}
+              style={{ fontSize: "0.82rem" }}
             >
               {resetIcon}
-              Reset
+              <span>Reset</span>
             </button>
 
             <button
               type="submit"
-              className="btn btn-primary d-flex align-items-center gap-2 shadow-sm px-4 py-2 rounded-3"
+              className="btn btn-sm btn-primary d-flex align-items-center gap-2 shadow-sm px-4 py-2 rounded-3 fw-medium"
               disabled={loading}
-              style={{ fontSize: "0.85rem" }}
+              style={{ fontSize: "0.82rem" }}
             >
               {loading ? (
                 <span className="spinner-border spinner-border-sm" />
               ) : (
                 searchIcon
               )}
-              {loading ? "Searching..." : "Apply Filters"}
+              <span>{loading ? "Searching..." : "Apply Filters"}</span>
             </button>
           </div>
         </div>
@@ -229,86 +252,117 @@ function History() {
 
       {/* Error Message */}
       {error && (
-        <div className="alert alert-danger border-0 shadow-sm rounded-3 mb-4">
+        <div className="alert alert-danger border-0 bg-danger-subtle text-danger shadow-sm rounded-3 py-2 px-3 mb-4 small fw-medium">
           {error}
         </div>
       )}
 
       {/* Results Table */}
       {searched && (
-        <div className="card border-0 shadow-sm rounded-4 overflow-hidden">
-          <div className="card-header bg-white border-bottom-0 pt-4 pb-0 px-4">
-            <div className="d-flex justify-content-between align-items-center">
-              <div>
-                <h5 className="mb-1 fw-bold text-dark">Search Results</h5>
-                <p className="text-muted mb-0" style={{ fontSize: "0.85rem" }}>
-                  Found <span className="fw-semibold text-dark">{visitors.length}</span> record{visitors.length !== 1 ? "s" : ""}
-                </p>
-              </div>
+        <div className="card bg-body border shadow-sm rounded-4 overflow-hidden w-100">
+          <div className="card-header bg-body border-bottom py-3 px-3 px-md-4 d-flex flex-wrap justify-content-between align-items-center gap-2">
+            <div>
+              <h6 className="mb-0 fw-bold text-body">Search Results</h6>
+              <small className="text-body-secondary" style={{ fontSize: "0.8rem" }}>
+                Found <span className="fw-semibold text-body">{visitors.length}</span> record{visitors.length !== 1 ? "s" : ""}
+              </small>
             </div>
           </div>
 
-          <div className="card-body p-0 mt-3">
+          <div className="card-body p-0">
             {loading ? (
               <div className="text-center py-5">
                 <div className="spinner-border text-primary" role="status" />
-                <p className="mt-3 text-muted" style={{ fontSize: "0.9rem" }}>Querying database...</p>
+                <p className="mt-3 text-body-secondary" style={{ fontSize: "0.88rem" }}>
+                  Querying database...
+                </p>
               </div>
             ) : visitors.length === 0 ? (
-              <div className="text-center py-5">
-                <div className="mb-3">{emptySearchIcon}</div>
-                <h6 className="fw-semibold text-dark">No records found</h6>
-                <p className="text-muted mb-0" style={{ fontSize: "0.9rem" }}>
+              <div className="text-center py-5 px-3">
+                <div className="mb-2">{emptySearchIcon}</div>
+                <h6 className="fw-semibold text-body mb-1">No records found</h6>
+                <p className="text-body-secondary mb-0" style={{ fontSize: "0.84rem" }}>
                   Try relaxing your search criteria or resetting filters.
                 </p>
               </div>
             ) : (
               <div className="table-responsive">
-                <table className="table table-hover align-middle mb-0 text-nowrap">
-                  <thead className="table-light text-muted" style={{ fontSize: "0.75rem", textTransform: "uppercase", letterSpacing: "0.5px" }}>
+                <table className="table table-hover align-middle mb-0 w-100 history-fluid-table">
+                  <thead
+                    className="bg-body-tertiary text-body-secondary"
+                    style={{ fontSize: "0.72rem", textTransform: "uppercase", letterSpacing: "0.5px" }}
+                  >
                     <tr>
-                      <th className="fw-semibold ps-4 border-0 rounded-start">ID</th>
-                      <th className="fw-semibold border-0">Visitor</th>
-                      <th className="fw-semibold border-0">Company</th>
-                      <th className="fw-semibold border-0">Purpose</th>
-                      <th className="fw-semibold border-0">Host</th>
-                      <th className="fw-semibold border-0">Date</th>
-                      <th className="fw-semibold border-0">Time</th>
-                      <th className="fw-semibold pe-4 border-0 rounded-end">Status</th>
-                      <th className="fw-semibold pe-4 border-0 rounded-end">Created By</th>
+                      <th className="fw-semibold ps-4 py-3 border-bottom text-nowrap" style={{ width: "6%" }}>ID</th>
+                      <th className="fw-semibold py-3 border-bottom" style={{ width: "17%" }}>Visitor</th>
+                      <th className="fw-semibold py-3 border-bottom" style={{ width: "13%" }}>Company</th>
+                      <th className="fw-semibold py-3 border-bottom" style={{ width: "14%" }}>Purpose</th>
+                      <th className="fw-semibold py-3 border-bottom" style={{ width: "13%" }}>Host</th>
+                      <th className="fw-semibold py-3 border-bottom text-nowrap" style={{ width: "10%" }}>Date</th>
+                      <th className="fw-semibold py-3 border-bottom text-nowrap" style={{ width: "12%" }}>Time</th>
+                      <th className="fw-semibold py-3 border-bottom text-nowrap" style={{ width: "8%" }}>Status</th>
+                      <th className="fw-semibold py-3 border-bottom text-nowrap" style={{ width: "7%" }}>Created By</th>
+                      {onViewVisitor && (
+                        <th className="fw-semibold pe-4 py-3 border-bottom text-end text-nowrap" style={{ width: "7%" }}>Action</th>
+                      )}
                     </tr>
                   </thead>
-                  <tbody className="border-top-0">
+                  <tbody>
                     {visitors.map((visitor) => (
                       <tr key={visitor.id}>
-                        <td className="ps-4 py-3 text-muted" style={{ fontSize: "0.85rem" }}>
+                        <td className="ps-4 py-2.5 text-body-secondary text-nowrap" style={{ fontSize: "0.84rem" }}>
                           #{visitor.id}
                         </td>
-                        <td>
-                          <div className="fw-semibold text-dark">{visitor.visitor_name}</div>
-                          <div className="text-muted" style={{ fontSize: "0.8rem" }}>{visitor.mobile}</div>
+                        <td className="py-2.5">
+                          <div className="fw-semibold text-body text-break">{visitor.visitor_name}</div>
+                          <div className="text-body-secondary" style={{ fontSize: "0.78rem" }}>
+                            {visitor.mobile || "—"}
+                          </div>
                         </td>
-                        <td className="text-secondary">{visitor.company_name || "—"}</td>
-                        <td className="text-secondary">{visitor.purpose}</td>
-                        <td className="text-dark fw-medium">{visitor.person_to_meet}</td>
-                        <td className="text-secondary fw-medium">{formatDate(visitor.visit_date)}</td>
-                        <td className="text-secondary" style={{ fontSize: "0.85rem" }}>
-                          <span className="text-dark">{formatTime(visitor.in_time)}</span>
-                          <span className="text-muted mx-1">→</span>
+                        <td className="py-2.5 text-body-secondary text-break">
+                          {visitor.company_name || "—"}
+                        </td>
+                        <td className="py-2.5 text-body-secondary text-break">
+                          {visitor.purpose || "—"}
+                        </td>
+                        <td className="py-2.5 text-body fw-medium text-break">
+                          {visitor.person_to_meet}
+                        </td>
+                        <td className="py-2.5 text-body-secondary fw-medium text-nowrap" style={{ fontSize: "0.84rem" }}>
+                          {formatDate(visitor.visit_date)}
+                        </td>
+                        <td className="py-2.5 text-body-secondary text-nowrap" style={{ fontSize: "0.84rem" }}>
+                          <span className="text-body fw-medium">{formatTime(visitor.in_time)}</span>
+                          <span className="text-body-secondary mx-1">→</span>
                           <span>{visitor.out_time ? formatTime(visitor.out_time) : "—"}</span>
                         </td>
-                        <td className="pe-4">
+                        <td className="py-2.5 text-nowrap">
                           {visitor.status === "Inside" ? (
-                            <span className="badge bg-success bg-opacity-10 text-success border border-success border-opacity-25 rounded-pill px-3 py-2 fw-medium">
-                              Inside
+                            <span className="badge bg-success-subtle text-success border border-success-subtle rounded-pill px-2.5 py-1 fw-medium" style={{ fontSize: "0.75rem" }}>
+                              ● Inside
                             </span>
                           ) : (
-                            <span className="badge bg-secondary bg-opacity-10 text-secondary border border-secondary border-opacity-25 rounded-pill px-3 py-2 fw-medium">
+                            <span className="badge bg-secondary-subtle text-body-secondary border border-secondary-subtle rounded-pill px-2.5 py-1 fw-medium" style={{ fontSize: "0.75rem" }}>
                               Checked Out
                             </span>
                           )}
                         </td>
-                        <td className="pe-4 text-dark fw-medium">({visitor.created_by_name || "-"})</td>
+                        <td className="py-2.5 text-body-secondary text-nowrap" style={{ fontSize: "0.82rem" }}>
+                          {visitor.created_by_name || "—"}
+                        </td>
+                        {onViewVisitor && (
+                          <td className="pe-4 py-2.5 text-end text-nowrap">
+                            <button
+                              type="button"
+                              className="btn btn-sm bg-body-tertiary border text-body d-inline-flex align-items-center gap-1 rounded-2 px-2.5 py-1 fw-medium"
+                              onClick={() => onViewVisitor(visitor.id)}
+                              style={{ fontSize: "0.78rem" }}
+                            >
+                              {eyeIcon}
+                              <span>View</span>
+                            </button>
+                          </td>
+                        )}
                       </tr>
                     ))}
                   </tbody>
@@ -318,6 +372,16 @@ function History() {
           </div>
         </div>
       )}
+
+      <style>{`
+        @media (min-width: 1200px) {
+          .history-fluid-table th,
+          .history-fluid-table td {
+            padding-left: 1.15rem;
+            padding-right: 1.15rem;
+          }
+        }
+      `}</style>
     </div>
   );
 }
